@@ -1,4 +1,4 @@
-package org.example
+package trees
 
 class AVLNode<T, U>(
     key: T,

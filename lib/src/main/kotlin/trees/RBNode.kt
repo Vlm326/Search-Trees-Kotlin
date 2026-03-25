@@ -1,4 +1,4 @@
-package org.example
+package trees
 
 class RBNode<T, U>(
     key: T,

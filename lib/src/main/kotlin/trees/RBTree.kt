@@ -1,4 +1,4 @@
-package org.example
+package trees
 
 class RBTree<T, U> : BinarySearchTree<T, U, RBNode<T, U>>()
     where T : Comparable<T> {

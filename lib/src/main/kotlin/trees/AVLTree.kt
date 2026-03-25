@@ -1,4 +1,4 @@
-package org.example
+package trees
 
 class AVLTree<T, U> : BinarySearchTree<T, U, AVLNode<T, U>>()
     where T : Comparable<T> {

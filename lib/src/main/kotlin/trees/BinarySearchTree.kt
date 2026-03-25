@@ -1,4 +1,4 @@
-package org.example
+package trees
 
 abstract class BinarySearchTree<T, U, TNode> : Tree<T, U, TNode>
     where T : Comparable<T>, TNode : Node<T, U> {
