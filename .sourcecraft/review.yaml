@@ -1,0 +1,5 @@
+rules:
+  - name: require-review
+    targetBranches:
+      - main
+    minApprovals: 1
