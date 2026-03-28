@@ -1,6 +1,6 @@
 package trees
 
-abstract class BinarySearchTree<K, V, TNode> : Tree<K, V, TNode>
+open class BinarySearchTree<K, V, TNode> : Tree<K, V, TNode>
     where K : Comparable<K>, TNode : Node<K, V, TNode> {
     override var root: TNode? = null
 
@@ -28,15 +28,7 @@ abstract class BinarySearchTree<K, V, TNode> : Tree<K, V, TNode>
         TODO("Not yet implemented")
     }
 
-    override fun dfsIterator(): Iterator<Pair<K, V>> {
-        TODO("Not yet implemented")
-    }
-
-    override fun hasNext(): Boolean {
-        TODO("Not yet implemented")
-    }
-
-    override fun next(): Pair<K, V> {
+    override fun iterator(): Iterator<Pair<K, V>> {
         TODO("Not yet implemented")
     }
 }
