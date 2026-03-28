@@ -34,15 +34,130 @@ open class BinarySearchTree<K, V, TNode>(
     }
 
     override fun delete(key: K) {
-        TODO("Not yet implemented")
+        if(root == null){
+            throw NoSuchElementException("Tree is empty")
+        }
+        var current = root
+        val copyOfRoot = root
+        val isNotRoot : Boolean = copyOfRoot?.key != key
+        while(current != null){
+            if(key == current.key){
+                var descendantIsRight = false
+                if(isNotRoot && current.parent!!.right == current){
+                    descendantIsRight = true
+                }
+
+                if(current.left == null && current.right == null){
+                    if(isNotRoot && descendantIsRight){
+                        current.parent!!.right = null
+                    }else if(isNotRoot){
+                        current.parent!!.left = null
+                    }else{
+                        root = null
+                    }
+                    if(isNotRoot) {
+                        current.parent = null
+                    }
+                    return
+                }else if(current.left != null && current.right == null){
+                    if(isNotRoot && descendantIsRight){
+                        current.parent!!.right = current.left
+                        current.left = null
+                    }else if(isNotRoot){
+                        current.parent!!.left = current.left
+                        current.left = null
+                    }else{
+                        root = current.left
+                        root?.parent = null
+                        current.left = null
+                    }
+                    if(isNotRoot) {
+                        current.parent = null
+                    }
+                    return
+                }else if(current.right != null && current.left == null){
+                    if(isNotRoot && descendantIsRight){
+                        current.parent!!.right = current.right
+                        current.right = null
+
+                    }else if(isNotRoot){
+                        current.parent!!.left = current.right
+                        current.right = null
+                    }else{
+                        root = current.right
+                        root?.parent = null
+                        current.right = null
+                    }
+                    if(isNotRoot) {
+                        current.parent = null
+                    }
+                    return
+                }else{
+                    var substitution = current.right
+                    if(substitution!!.left == null){
+                        substitution.parent!!.right = substitution.right
+                        if(substitution.right != null) {
+                            substitution.right!!.parent = substitution.parent
+                        }
+                        substitution.parent = null
+                        substitution.right = null
+                        current.key = substitution.key
+                        current.value = substitution.value
+                        return
+                    }
+                    while(true){
+                        if(substitution!!.left == null){
+                            substitution.parent!!.left = substitution.right
+                            if(substitution.right != null) {
+                                substitution.right!!.parent = substitution.parent
+                            }
+                            substitution.parent = null
+                            substitution.left = null
+                            current.key = substitution.key
+                            current.value = substitution.value
+                            return
+                        }
+                        substitution = substitution.left
+                    }
+                }
+            }else if(key < current.key){
+                current = current.left
+            }else{
+                current = current.right
+            }
+        }
+        throw NoSuchElementException("Key $key is not found")
     }
 
     override fun get(key: K): V? {
-        TODO("Not yet implemented")
+        var current = root
+        while(current != null){
+            if(current.key == key){
+                return current.value
+            }else if(key < current.key){
+                current = current.left
+            }else{
+                current = current.right
+            }
+        }
+        return null
     }
 
     override fun contains(key: K): Boolean {
-        TODO("Not yet implemented")
+        if(root == null){
+            return false
+        }
+        var current : TNode? = root
+        while(current != null){
+            if(current.key == key){
+                return true
+            }else if(key < current.key){
+                current = current.left
+            }else{
+                current = current.right
+            }
+        }
+        return false
     }
 
     override fun bfs(): List<TNode> {
