@@ -1,5 +1,8 @@
 package trees
 
+import java.util.Deque
+import java.util.LinkedList
+
 open class BinarySearchTree<K, V, TNode>(
     override var root: TNode? = null,
     private val nodeFactory: (K, V) -> TNode
@@ -161,14 +164,46 @@ open class BinarySearchTree<K, V, TNode>(
     }
 
     override fun bfs(): List<TNode> {
-        TODO("Not yet implemented")
+        if (root == null){
+            return emptyList()
+        }
+        val result = LinkedList<TNode>()
+        val nodeQueue: Deque<TNode> = LinkedList<TNode>()
+        nodeQueue.addLast(root)
+        var cur : TNode? = null
+        while(!nodeQueue.isEmpty()){
+            cur = nodeQueue.removeFirst()
+            cur.left?.let { nodeQueue.addLast(it) }
+            cur.right?.let { nodeQueue.addLast(it) }
+            result.add(cur)
+        }
+        return result
     }
 
     override fun bfsIterator(): Iterator<Pair<K, V>> {
         TODO("Not yet implemented")
     }
 
-    override fun iterator(): Iterator<Pair<K, V>> {
-        TODO("Not yet implemented")
+    override fun iterator(): Iterator<Pair<K, V>> = object : Iterator<Pair<K, V>>{
+        private val stack: Deque<TNode> = LinkedList<TNode>()
+        init {
+            var current = root
+            while(current != null){
+                stack.push(current)
+                current = current.left
+            }
+        }
+
+        override fun hasNext(): Boolean = stack.isNotEmpty()
+        override fun next(): Pair<K, V> {
+            if(stack.isEmpty()) throw NoSuchElementException()
+            val node = stack.pop()
+            var cur = node.right
+            while (cur != null){
+                stack.push(cur)
+                cur = cur.left
+            }
+            return Pair(node.key, node.value)
+        }
     }
 }
