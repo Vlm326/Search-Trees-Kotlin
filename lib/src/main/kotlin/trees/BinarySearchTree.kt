@@ -1,11 +1,36 @@
 package trees
 
-open class BinarySearchTree<K, V, TNode> : Tree<K, V, TNode>
-    where K : Comparable<K>, TNode : Node<K, V, TNode> {
-    override var root: TNode? = null
+open class BinarySearchTree<K, V, TNode>(
+    override var root: TNode? = null,
+    private val nodeFactory: (K, V) -> TNode
+): Tree<K, V, TNode> where K: Comparable<K>, TNode : Node<K, V, TNode> {
 
     override fun insert(key: K, value: V) {
-        TODO("Not yet implemented")
+        if (root == null){
+            root = nodeFactory(key, value)
+            return
+        }
+        var current = root
+        val NewNode = nodeFactory(key, value)
+        var parent: TNode? = null
+        while(current != null){
+            if(key < current.key){
+                parent = current
+                current = current.left
+            }else if(key > current.key){
+                parent = current
+                current = current.right
+            }else{
+                current.value = value
+                return
+            }
+        }
+        if(key < parent!!.key){
+            parent.left = NewNode
+        }else{
+            parent.right = NewNode
+        }
+        NewNode.parent = parent
     }
 
     override fun delete(key: K) {
