@@ -12,7 +12,9 @@ interface Tree<K, V, TNode> : Iterable<Pair<K, V>>
 
     operator fun get(key: K): V?
 
-    fun BFS(): List<TNode>
+    fun bfs(): List<TNode>
 
     override fun iterator(): Iterator<Pair<K, V>>
+
+    fun bfsIterator(): Iterator<Pair<K, V>>
 }

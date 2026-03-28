@@ -1,22 +1,22 @@
 package trees
 
-abstract class BinarySearchTree<T, U, TNode> : Tree<T, U, TNode>
-    where T : Comparable<T>, TNode : Node<T, U> {
+abstract class BinarySearchTree<K, V, TNode> : Tree<K, V, TNode>
+    where K : Comparable<K>, TNode : Node<K, V, TNode> {
     override var root: TNode? = null
 
-    override fun insert(key: T, value: U) {
+    override fun insert(key: K, value: V) {
         TODO("Not yet implemented")
     }
 
-    override fun delete(key: T) {
+    override fun delete(key: K) {
         TODO("Not yet implemented")
     }
 
-    override fun get(key: T): U? {
+    override fun get(key: K): V? {
         TODO("Not yet implemented")
     }
 
-    override fun contains(key: T): Boolean {
+    override fun contains(key: K): Boolean {
         TODO("Not yet implemented")
     }
 
@@ -24,11 +24,11 @@ abstract class BinarySearchTree<T, U, TNode> : Tree<T, U, TNode>
         TODO("Not yet implemented")
     }
 
-    override fun bfsIterator(): Iterator<Pair<T, U>> {
+    override fun bfsIterator(): Iterator<Pair<K, V>> {
         TODO("Not yet implemented")
     }
 
-    override fun dfsIterator(): Iterator<Pair<T, U>> {
+    override fun dfsIterator(): Iterator<Pair<K, V>> {
         TODO("Not yet implemented")
     }
 
@@ -36,7 +36,7 @@ abstract class BinarySearchTree<T, U, TNode> : Tree<T, U, TNode>
         TODO("Not yet implemented")
     }
 
-    override fun next(): Pair<T, U> {
+    override fun next(): Pair<K, V> {
         TODO("Not yet implemented")
     }
 }
