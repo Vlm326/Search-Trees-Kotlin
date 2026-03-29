@@ -1,11 +1,11 @@
 package trees
 
-class AVLNode<T, U>(
-    key: T,
-    value: U,
-    parent: AVLNode<T, U>? = null,
-    left: AVLNode<T, U>? = null,
-    right: AVLNode<T, U>? = null,
+class AVLNode<K, V>(
+    key: K,
+    value: V,
+    parent: AVLNode<K, V>? = null,
+    left: AVLNode<K, V>? = null,
+    right: AVLNode<K, V>? = null,
     var height: Int = 1,
-) : Node<T, U, AVLNode<T, U>>(key, value, parent, left, right)
-    where T : Comparable<T>
+) : Node<K, V, AVLNode<K, V>>(key, value, parent, left, right)
+    where K : Comparable<K>

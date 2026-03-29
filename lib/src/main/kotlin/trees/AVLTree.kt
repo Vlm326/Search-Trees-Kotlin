@@ -1,23 +1,23 @@
 package trees
 
 
-class AVLTree<T, U> : BinarySearchTree<T, U, AVLNode<T, U>>(
+class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     null,
     {key, value -> AVLNode(key, value)}
 )
-    where T : Comparable<T> {
-    override fun insert(key: T, value: U) {
+    where K : Comparable<K> {
+    override fun insert(key: K, value: V) {
         TODO("Not yet implemented")
     }
 
-    override fun delete(key: T) {
+    override fun delete(key: K) {
         TODO("Not yet implemented")
     }
 
-    protected fun rebalance(node: AVLNode<T, U>) {
+    protected fun rebalance(node: AVLNode<K, V>) {
         val balance = (node.left?.height ?: 0) - (node.right?.height ?: 0)
         if (balance == -2) {
-            var newNode: AVLNode<T, U>
+            var newNode: AVLNode<K, V>
             if ((node.right?.left?.height ?: 0) <= (node.right?.right?.height ?: 0)) {
                 newNode = rotations(node, true)
             }
@@ -35,7 +35,7 @@ class AVLTree<T, U> : BinarySearchTree<T, U, AVLNode<T, U>>(
                 node.parent?.right = newNode
             }
         } else if ((balance == 2)) {
-            var newNode: AVLNode<T, U>
+            var newNode: AVLNode<K, V>
             if ((node.left?.right?.height ?: 0) <= (node.left?.left?.height ?: 0)) {
                 newNode = rotations(node, false)
             }
@@ -56,7 +56,7 @@ class AVLTree<T, U> : BinarySearchTree<T, U, AVLNode<T, U>>(
 
     }
 
-    protected fun rotations(node: AVLNode<T, U>, isLeft: Boolean): AVLNode<T, U> {
+    protected fun rotations(node: AVLNode<K, V>, isLeft: Boolean): AVLNode<K, V> {
         if (isLeft) {
             val secondNode = node.right ?: return node
             node.right = secondNode.left
