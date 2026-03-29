@@ -6,7 +6,7 @@ import java.util.LinkedList
 open class BinarySearchTree<K, V, TNode>(
     override var root: TNode? = null,
     private val nodeFactory: (K, V) -> TNode
-): Tree<K, V, TNode> where K: Comparable<K>, TNode : Node<K, V> {
+): Tree<K, V, TNode> where K: Comparable<K>, TNode : Node<K, V, TNode> {
     private val iteratorStack: Deque<TNode> = LinkedList<TNode>()
     private var iteratorInitialized = false
 
@@ -21,10 +21,10 @@ open class BinarySearchTree<K, V, TNode>(
         while(current != null){
             if(key < current.key){
                 parent = current
-                current = current.left as TNode?
+                current = current.left
             }else if(key > current.key){
                 parent = current
-                current = current.right as TNode?
+                current = current.right
             }else{
                 current.value = value
                 return
@@ -72,7 +72,7 @@ open class BinarySearchTree<K, V, TNode>(
                         current.parent!!.left = current.left
                         current.left = null
                     }else{
-                        root = current.left as TNode?
+                        root = current.left
                         root?.parent = null
                         current.left = null
                     }
@@ -89,7 +89,7 @@ open class BinarySearchTree<K, V, TNode>(
                         current.parent!!.left = current.right
                         current.right = null
                     }else{
-                        root = current.right as TNode?
+                        root = current.right
                         root?.parent = null
                         current.right = null
                     }
@@ -98,7 +98,7 @@ open class BinarySearchTree<K, V, TNode>(
                     }
                     return
                 }else{
-                    var substitution = current.right as TNode?
+                    var substitution = current.right
                     if(substitution!!.left == null){
                         substitution.parent!!.right = substitution.right
                         if(substitution.right != null) {
@@ -122,13 +122,13 @@ open class BinarySearchTree<K, V, TNode>(
                             current.value = substitution.value
                             return
                         }
-                        substitution = substitution.left as TNode?
+                        substitution = substitution.left
                     }
                 }
             }else if(key < current.key){
-                current = current.left as TNode?
+                current = current.left
             }else{
-                current = current.right as TNode?
+                current = current.right
             }
         }
         throw NoSuchElementException("Key $key is not found")
@@ -140,9 +140,9 @@ open class BinarySearchTree<K, V, TNode>(
             if(current.key == key){
                 return current.value
             }else if(key < current.key){
-                current = current.left as TNode?
+                current = current.left
             }else{
-                current = current.right as TNode?
+                current = current.right
             }
         }
         return null
@@ -157,9 +157,9 @@ open class BinarySearchTree<K, V, TNode>(
             if(current.key == key){
                 return true
             }else if(key < current.key){
-                current = current.left as TNode?
+                current = current.left
             }else{
-                current = current.right as TNode?
+                current = current.right
             }
         }
         return false
@@ -175,8 +175,8 @@ open class BinarySearchTree<K, V, TNode>(
         var cur : TNode? = null
         while(!nodeQueue.isEmpty()){
             cur = nodeQueue.removeFirst()
-            (cur.left as TNode?)?.let { nodeQueue.addLast(it) }
-            (cur.right as TNode?)?.let { nodeQueue.addLast(it) }
+            cur.left?.let { nodeQueue.addLast(it) }
+            cur.right?.let { nodeQueue.addLast(it) }
             result.add(cur)
         }
         return result
@@ -202,10 +202,10 @@ open class BinarySearchTree<K, V, TNode>(
             throw NoSuchElementException()
         }
         val node = iteratorStack.pop()
-        var current = node.right as TNode?
+        var current = node.right
         while (current != null) {
             iteratorStack.push(current)
-            current = current.left as TNode?
+            current = current.left
         }
         return Pair(node.key, node.value)
     }
@@ -216,7 +216,7 @@ open class BinarySearchTree<K, V, TNode>(
         var current = root
         while (current != null) {
             iteratorStack.push(current)
-            current = current.left as TNode?
+            current = current.left
         }
     }
 }

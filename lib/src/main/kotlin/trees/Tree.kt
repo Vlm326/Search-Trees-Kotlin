@@ -1,7 +1,7 @@
 package trees
 
 interface Tree<K, V, TNode> : Iterator<Pair<K, V>>
-    where K : Comparable<K>, TNode : Node<K, V> {
+    where K : Comparable<K>, TNode : Node<K, V, TNode> {
     var root: TNode?
 
     fun insert(key: K, value: V)
