@@ -7,8 +7,6 @@ open class BinarySearchTree<K, V, TNode>(
     override var root: TNode? = null,
     private val nodeFactory: (K, V) -> TNode
 ): Tree<K, V, TNode> where K: Comparable<K>, TNode : Node<K, V, TNode> {
-    private val iteratorStack: Deque<TNode> = LinkedList<TNode>()
-    private var iteratorInitialized = false
 
     override fun insert(key: K, value: V) {
         if (root == null){
@@ -186,37 +184,26 @@ open class BinarySearchTree<K, V, TNode>(
         TODO("Not yet implemented")
     }
 
-    override fun dfsIterator(): Iterator<Pair<K, V>> {
-        TODO("Not yet implemented")
-    }
-
-    override fun hasNext(): Boolean {
-        if (!iteratorInitialized) {
-            initializeIterator()
+    override fun iterator(): Iterator<Pair<K, V>> = object : Iterator<Pair<K, V>>{
+        private val stack: Deque<TNode> = LinkedList<TNode>()
+        init {
+            var current = root
+            while(current != null){
+                stack.push(current)
+                current = current.left
+            }
         }
-        return iteratorStack.isNotEmpty()
-    }
 
-    override fun next(): Pair<K, V> {
-        if (!hasNext()) {
-            throw NoSuchElementException()
-        }
-        val node = iteratorStack.pop()
-        var current = node.right
-        while (current != null) {
-            iteratorStack.push(current)
-            current = current.left
-        }
-        return Pair(node.key, node.value)
-    }
-
-    private fun initializeIterator() {
-        iteratorInitialized = true
-        iteratorStack.clear()
-        var current = root
-        while (current != null) {
-            iteratorStack.push(current)
-            current = current.left
+        override fun hasNext(): Boolean = stack.isNotEmpty()
+        override fun next(): Pair<K, V> {
+            if(stack.isEmpty()) throw NoSuchElementException()
+            val node = stack.pop()
+            var cur = node.right
+            while (cur != null){
+                stack.push(cur)
+                cur = cur.left
+            }
+            return Pair(node.key, node.value)
         }
     }
 }
