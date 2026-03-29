@@ -36,8 +36,9 @@ class RBTree<K : Comparable<K>, V>(
     }
 
     override fun delete(key: K) {
-        super.delete(key)
-        fixDelete(root)
+        val node = findNode(key) ?: throw NoSuchElementException("Key $key is not found")
+        val deleteResult = deleteNode(node)
+        fixDelete(deleteResult.replacement, deleteResult.replacementParent)
         root?.color = Color.BLACK
     }
 
@@ -143,7 +144,7 @@ class RBTree<K : Comparable<K>, V>(
         root?.color = Color.BLACK
     }
 
-    protected fun fixDelete(node: RBNode<K, V>?) {
+    protected fun fixDelete(node: RBNode<K, V>?, parent: RBNode<K, V>? = node?.parent) {
         if (node == null) {
             root?.color = Color.BLACK
             return

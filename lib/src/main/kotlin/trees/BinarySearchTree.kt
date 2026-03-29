@@ -183,6 +183,7 @@ open class BinarySearchTree<K, V, TNode>(
             val replacementParent = node.parent
             transplant(node, replacement)
             node.parent = null
+            node.left = null
             node.right = null
             return DeleteResult(target, node, replacement, replacementParent)
         }
@@ -193,6 +194,7 @@ open class BinarySearchTree<K, V, TNode>(
             transplant(node, replacement)
             node.parent = null
             node.left = null
+            node.right = null
             return DeleteResult(target, node, replacement, replacementParent)
         }
 
