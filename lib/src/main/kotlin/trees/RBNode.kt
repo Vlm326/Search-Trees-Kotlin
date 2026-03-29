@@ -1,11 +1,10 @@
 package trees
 
-class RBNode<T, U>(
-    key: T,
-    value: U,
-    parent: Node<T, U>? = null,
-    left: Node<T, U>? = null,
-    right: Node<T, U>? = null,
+class RBNode<K : Comparable<K>, V>(
+    key: K,
+    value: V,
     var color: Color = Color.RED,
-) : Node<T, U>(key, value, parent, left, right)
-    where T : Comparable<T>
+    parent: Node<K, V>? = null,
+    left: Node<K, V>? = null,
+    right: Node<K, V>? = null,
+) : Node<K, V>(key, value, parent, left, right)
