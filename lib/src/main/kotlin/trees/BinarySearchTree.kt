@@ -7,6 +7,12 @@ open class BinarySearchTree<K, V, TNode>(
     override var root: TNode? = null,
     private val nodeFactory: (K, V) -> TNode
 ): Tree<K, V, TNode> where K: Comparable<K>, TNode : Node<K, V, TNode> {
+    protected data class DeleteResult<TNode>(
+        val target: TNode,
+        val detached: TNode,
+        val replacement: TNode?,
+        val replacementParent: TNode?,
+    )
 
     override fun insert(key: K, value: V) {
         if (root == null){
@@ -37,99 +43,12 @@ open class BinarySearchTree<K, V, TNode>(
     }
 
     override fun delete(key: K) {
-        if(root == null){
+        val node = findNode(key) ?: if (root == null) {
             throw NoSuchElementException("Tree is empty")
+        } else {
+            throw NoSuchElementException("Key $key is not found")
         }
-        var current = root
-        val copyOfRoot = root
-        val isNotRoot : Boolean = copyOfRoot?.key != key
-        while(current != null){
-            if(key == current.key){
-                var descendantIsRight = false
-                if(isNotRoot && current.parent!!.right == current){
-                    descendantIsRight = true
-                }
-
-                if(current.left == null && current.right == null){
-                    if(isNotRoot && descendantIsRight){
-                        current.parent!!.right = null
-                    }else if(isNotRoot){
-                        current.parent!!.left = null
-                    }else{
-                        root = null
-                    }
-                    if(isNotRoot) {
-                        current.parent = null
-                    }
-                    return
-                }else if(current.left != null && current.right == null){
-                    if(isNotRoot && descendantIsRight){
-                        current.parent!!.right = current.left
-                        current.left = null
-                    }else if(isNotRoot){
-                        current.parent!!.left = current.left
-                        current.left = null
-                    }else{
-                        root = current.left
-                        root?.parent = null
-                        current.left = null
-                    }
-                    if(isNotRoot) {
-                        current.parent = null
-                    }
-                    return
-                }else if(current.right != null && current.left == null){
-                    if(isNotRoot && descendantIsRight){
-                        current.parent!!.right = current.right
-                        current.right = null
-
-                    }else if(isNotRoot){
-                        current.parent!!.left = current.right
-                        current.right = null
-                    }else{
-                        root = current.right
-                        root?.parent = null
-                        current.right = null
-                    }
-                    if(isNotRoot) {
-                        current.parent = null
-                    }
-                    return
-                }else{
-                    var substitution = current.right
-                    if(substitution!!.left == null){
-                        substitution.parent!!.right = substitution.right
-                        if(substitution.right != null) {
-                            substitution.right!!.parent = substitution.parent
-                        }
-                        substitution.parent = null
-                        substitution.right = null
-                        current.key = substitution.key
-                        current.value = substitution.value
-                        return
-                    }
-                    while(true){
-                        if(substitution!!.left == null){
-                            substitution.parent!!.left = substitution.right
-                            if(substitution.right != null) {
-                                substitution.right!!.parent = substitution.parent
-                            }
-                            substitution.parent = null
-                            substitution.left = null
-                            current.key = substitution.key
-                            current.value = substitution.value
-                            return
-                        }
-                        substitution = substitution.left
-                    }
-                }
-            }else if(key < current.key){
-                current = current.left
-            }else{
-                current = current.right
-            }
-        }
-        throw NoSuchElementException("Key $key is not found")
+        deleteNode(node)
     }
 
     override fun get(key: K): V? {
@@ -181,7 +100,23 @@ open class BinarySearchTree<K, V, TNode>(
     }
 
     override fun bfsIterator(): Iterator<Pair<K, V>> {
-        TODO("Not yet implemented")
+        val queue: Deque<TNode> = LinkedList<TNode>()
+        root?.let { queue.addLast(it) }
+
+        return object : Iterator<Pair<K, V>> {
+            override fun hasNext(): Boolean = queue.isNotEmpty()
+
+            override fun next(): Pair<K, V> {
+                if (queue.isEmpty()) {
+                    throw NoSuchElementException()
+                }
+
+                val node = queue.removeFirst()
+                node.left?.let { queue.addLast(it) }
+                node.right?.let { queue.addLast(it) }
+                return Pair(node.key, node.value)
+            }
+        }
     }
 
     override fun iterator(): Iterator<Pair<K, V>> = object : Iterator<Pair<K, V>>{
@@ -205,5 +140,85 @@ open class BinarySearchTree<K, V, TNode>(
             }
             return Pair(node.key, node.value)
         }
+    }
+
+    protected fun findNode(key: K): TNode? {
+        var current = root
+        while (current != null) {
+            current =
+                when {
+                    key == current.key -> return current
+                    key < current.key -> current.left
+                    else -> current.right
+                }
+        }
+        return null
+    }
+
+    protected fun minimum(node: TNode): TNode {
+        var current = node
+        while (current.left != null) {
+            current = current.left!!
+        }
+        return current
+    }
+
+    protected fun transplant(target: TNode, replacement: TNode?) {
+        when (val parent = target.parent) {
+            null -> root = replacement
+            else -> if (parent.left == target) {
+                parent.left = replacement
+            } else {
+                parent.right = replacement
+            }
+        }
+        replacement?.parent = target.parent
+    }
+
+    protected open fun deleteNode(node: TNode): DeleteResult<TNode> {
+        val target = node
+
+        if (node.left == null) {
+            val replacement = node.right
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(target, node, replacement, replacementParent)
+        }
+
+        if (node.right == null) {
+            val replacement = node.left
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(target, node, replacement, replacementParent)
+        }
+
+        val successor = minimum(node.right!!)
+        val replacement = successor.right
+        val replacementParent: TNode?
+
+        if (successor.parent == node) {
+            replacementParent = successor
+        } else {
+            replacementParent = successor.parent
+            transplant(successor, successor.right)
+            successor.right = node.right
+            successor.right?.parent = successor
+        }
+
+        transplant(node, successor)
+        successor.left = node.left
+        successor.left?.parent = successor
+
+        node.parent = null
+        node.left = null
+        node.right = null
+
+        return DeleteResult(target, successor, replacement, replacementParent)
     }
 }
