@@ -181,7 +181,23 @@ open class BinarySearchTree<K, V, TNode>(
     }
 
     override fun bfsIterator(): Iterator<Pair<K, V>> {
-        TODO("Not yet implemented")
+        val queue: Deque<TNode> = LinkedList<TNode>()
+        root?.let { queue.addLast(it) }
+
+        return object : Iterator<Pair<K, V>> {
+            override fun hasNext(): Boolean = queue.isNotEmpty()
+
+            override fun next(): Pair<K, V> {
+                if (queue.isEmpty()) {
+                    throw NoSuchElementException()
+                }
+
+                val node = queue.removeFirst()
+                node.left?.let { queue.addLast(it) }
+                node.right?.let { queue.addLast(it) }
+                return Pair(node.key, node.value)
+            }
+        }
     }
 
     override fun iterator(): Iterator<Pair<K, V>> = object : Iterator<Pair<K, V>>{
