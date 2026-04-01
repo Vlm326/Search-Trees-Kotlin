@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 class LibraryTest {
     @Test
-    fun someLibraryMethodReturnsTrue() {
+    fun `someLibraryMethod returns true`() {
         val classUnderTest = Library()
         assertTrue(classUnderTest.someLibraryMethod(), "someLibraryMethod should return 'true'")
     }
