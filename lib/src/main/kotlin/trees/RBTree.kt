@@ -3,6 +3,11 @@ package trees
 class RBTree<K : Comparable<K>, V>(
     root: RBNode<K, V>? = null,
 ) : BinarySearchTree<K, V, RBNode<K, V>>(root, ::RBNode) {
+    private data class DeleteResult<TNode>(
+        val replacement: TNode?,
+        val replacementParent: TNode?,
+    )
+
     override fun insert(
         key: K,
         value: V,
@@ -258,5 +263,38 @@ class RBTree<K : Comparable<K>, V>(
 
         current?.color = Color.BLACK
         root?.color = Color.BLACK
+    }
+
+    private fun findNode(searchKey: K): RBNode<K, V>? {
+        var current = root
+        while (current != null) {
+            current =
+                when {
+                    searchKey == current.key -> return current
+                    searchKey < current.key -> current.left
+                    else -> current.right
+                }
+        }
+        return null
+    }
+
+    private fun minimum(node: RBNode<K, V>): RBNode<K, V> {
+        var current = node
+        while (current.left != null) {
+            current = current.left!!
+        }
+        return current
+    }
+
+    private fun transplant(target: RBNode<K, V>, replacement: RBNode<K, V>?) {
+        when (val parent = target.parent) {
+            null -> root = replacement
+            else -> if (parent.left == target) {
+                parent.left = replacement
+            } else {
+                parent.right = replacement
+            }
+        }
+        replacement?.parent = target.parent
     }
 }
