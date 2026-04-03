@@ -7,11 +7,30 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
 )
     where K : Comparable<K> {
     override fun insert(key: K, value: V) {
-        TODO("Not yet implemented")
+        super.insert(key, value)
+        val node = findNode(key) ?: return
+        var current: AVLNode<K, V>? = node
+        while (current != null) {
+            rebalance(current)
+            current = current.parent
+        }
+
     }
 
     override fun delete(key: K) {
-        TODO("Not yet implemented")
+        val node = findNode(key) ?: if (root == null) {
+            throw NoSuchElementException("Tree is empty")
+        } else {
+            throw NoSuchElementException("Key $key is not found")
+        }
+
+        val result = deleteNode(node)
+        var current: AVLNode<K, V>? = result.replacementParent
+        while (current != null) {
+            rebalance(current)
+            current = current.parent
+        }
+
     }
 
     protected fun rebalance(node: AVLNode<K, V>) {
