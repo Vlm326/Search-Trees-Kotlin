@@ -3,7 +3,7 @@ package trees
 
 class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     null,
-    {key, value -> AVLNode(key, value)}
+    ::AVLNode
 )
     where K : Comparable<K> {
     override fun insert(key: K, value: V) {
@@ -15,6 +15,7 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     }
 
     protected fun rebalance(node: AVLNode<K, V>) {
+        node.height = 1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0)
         val balance = (node.left?.height ?: 0) - (node.right?.height ?: 0)
         if (balance == -2) {
             var newNode: AVLNode<K, V>
@@ -26,14 +27,8 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
                 node.right = rotations(rightNode, false)
                 newNode = rotations(node, true)
             }
+            transplant(node, newNode)
 
-            if (node.parent == null) {
-                root = newNode
-            } else if (node.parent?.left == node) {
-                node.parent?.left = newNode
-            } else {
-                node.parent?.right = newNode
-            }
         } else if ((balance == 2)) {
             var newNode: AVLNode<K, V>
             if ((node.left?.right?.height ?: 0) <= (node.left?.left?.height ?: 0)) {
@@ -44,14 +39,7 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
                 node.left = rotations(leftNode, true)
                 newNode = rotations(node, false)
             }
-
-            if (node.parent == null) {
-                root = newNode
-            } else if (node.parent?.left == node) {
-                node.parent?.left = newNode
-            } else {
-                node.parent?.right = newNode
-            }
+            transplant(node, newNode)
         }
 
     }
