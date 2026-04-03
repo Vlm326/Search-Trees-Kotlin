@@ -42,45 +42,16 @@ class RBTree<K : Comparable<K>, V>(
 
     override fun delete(key: K) {
         val node = findNode(key) ?: throw NoSuchElementException("Key $key is not found")
-        var removedNode = node
-        var removedColor = removedNode.color
-        var replacement: RBNode<K, V>? = null
-        var replacementParent: RBNode<K, V>? = null
-
-        if (node.left == null) {
-            replacement = node.right
-            replacementParent = node.parent
-            transplant(node, node.right)
-        } else if (node.right == null) {
-            replacement = node.left
-            replacementParent = node.parent
-            transplant(node, node.left)
-        } else {
-            removedNode = minimum(node.right!!)
-            removedColor = removedNode.color
-            replacement = removedNode.right
-
-            if (removedNode.parent == node) {
-                replacementParent = removedNode
+        val removedColor =
+            if (node.left == null || node.right == null) {
+                node.color
             } else {
-                replacementParent = removedNode.parent
-                transplant(removedNode, removedNode.right)
-                removedNode.right = node.right
-                removedNode.right?.parent = removedNode
+                minimum(node.right!!).color
             }
-
-            transplant(node, removedNode)
-            removedNode.left = node.left
-            removedNode.left?.parent = removedNode
-            removedNode.color = node.color
-        }
-
-        node.parent = null
-        node.left = null
-        node.right = null
+        val deleteResult = deleteNode(node)
 
         if (removedColor == Color.BLACK) {
-            fixDelete(replacement, replacementParent)
+            fixDelete(deleteResult.replacement, deleteResult.replacementParent)
         }
         root?.color = Color.BLACK
     }
@@ -188,8 +159,6 @@ class RBTree<K : Comparable<K>, V>(
     }
 
     protected fun fixDelete(node: RBNode<K, V>?, parent: RBNode<K, V>? = node?.parent) {
-        fun colorOf(current: RBNode<K, V>?): Color = current?.color ?: Color.BLACK
-
         var current = node
         var currentParent = parent
 
@@ -297,4 +266,52 @@ class RBTree<K : Comparable<K>, V>(
         }
         replacement?.parent = target.parent
     }
+
+    private fun deleteNode(node: RBNode<K, V>): DeleteResult<RBNode<K, V>> {
+        if (node.left == null) {
+            val replacement = node.right
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(replacement, replacementParent)
+        }
+
+        if (node.right == null) {
+            val replacement = node.left
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(replacement, replacementParent)
+        }
+
+        val successor = minimum(node.right!!)
+        val replacement = successor.right
+        val replacementParent: RBNode<K, V>?
+
+        if (successor.parent == node) {
+            replacementParent = successor
+        } else {
+            replacementParent = successor.parent
+            transplant(successor, successor.right)
+            successor.right = node.right
+            successor.right?.parent = successor
+        }
+
+        transplant(node, successor)
+        successor.left = node.left
+        successor.left?.parent = successor
+        successor.color = node.color
+
+        node.parent = null
+        node.left = null
+        node.right = null
+
+        return DeleteResult(replacement, replacementParent)
+    }
+
+    private fun colorOf(current: RBNode<K, V>?): Color = current?.color ?: Color.BLACK
 }
