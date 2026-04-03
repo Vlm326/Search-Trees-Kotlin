@@ -19,8 +19,14 @@ class RBTree<K : Comparable<K>, V>(
             parent = current
             current =
                 when {
-                    key < current.key -> current.left
-                    key > current.key -> current.right
+                    key < current.key -> {
+                        current.left
+                    }
+
+                    key > current.key -> {
+                        current.right
+                    }
+
                     else -> {
                         current.value = value
                         return
@@ -158,7 +164,10 @@ class RBTree<K : Comparable<K>, V>(
         root?.color = Color.BLACK
     }
 
-    protected fun fixDelete(node: RBNode<K, V>?, parent: RBNode<K, V>? = node?.parent) {
+    protected fun fixDelete(
+        node: RBNode<K, V>?,
+        parent: RBNode<K, V>? = node?.parent,
+    ) {
         var current = node
         var currentParent = parent
 
@@ -255,13 +264,21 @@ class RBTree<K : Comparable<K>, V>(
         return current
     }
 
-    private fun transplant(target: RBNode<K, V>, replacement: RBNode<K, V>?) {
+    private fun transplant(
+        target: RBNode<K, V>,
+        replacement: RBNode<K, V>?,
+    ) {
         when (val parent = target.parent) {
-            null -> root = replacement
-            else -> if (parent.left == target) {
-                parent.left = replacement
-            } else {
-                parent.right = replacement
+            null -> {
+                root = replacement
+            }
+
+            else -> {
+                if (parent.left == target) {
+                    parent.left = replacement
+                } else {
+                    parent.right = replacement
+                }
             }
         }
         replacement?.parent = target.parent
