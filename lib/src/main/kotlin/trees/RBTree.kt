@@ -42,24 +42,24 @@ class RBTree<K : Comparable<K>, V>(
 
     override fun delete(key: K) {
         val node = findNode(key) ?: throw NoSuchElementException("Key $key is not found")
-        val removedColor =
+        val removedNodeColor =
             if (node.left == null || node.right == null) {
                 node.color
             } else {
-                minimum(node.right!!).color
+                findMinimum(node.right!!).color
             }
         val deleteResult = deleteNode(node)
 
-        if (removedColor == Color.BLACK) {
+        if (removedNodeColor == Color.BLACK) {
             fixDelete(deleteResult.replacement, deleteResult.replacementParent)
         }
         root?.color = Color.BLACK
     }
 
-    private fun grandparent(current: RBNode<K, V>): RBNode<K, V>? = current.parent?.parent
+    private fun findGrandparent(current: RBNode<K, V>): RBNode<K, V>? = current.parent?.parent
 
-    private fun uncle(current: RBNode<K, V>): RBNode<K, V>? {
-        val grandparent = grandparent(current) ?: return null
+    private fun findUncle(current: RBNode<K, V>): RBNode<K, V>? {
+        val grandparent = findGrandparent(current) ?: return null
         return if (current.parent == grandparent.left) grandparent.right else grandparent.left
     }
 
@@ -110,10 +110,10 @@ class RBTree<K : Comparable<K>, V>(
 
         while (current.parent?.color == Color.RED) {
             val parent = current.parent ?: break
-            val grandparent = grandparent(current) ?: break
+            val grandparent = findGrandparent(current) ?: break
 
             if (parent == grandparent.left) {
-                val uncle = uncle(current)
+                val uncle = findUncle(current)
                 if (uncle?.color == Color.RED) {
                     parent.color = Color.BLACK
                     uncle.color = Color.BLACK
@@ -126,14 +126,14 @@ class RBTree<K : Comparable<K>, V>(
                     }
 
                     current.parent?.color = Color.BLACK
-                    val newGrandparent = grandparent(current)
+                    val newGrandparent = findGrandparent(current)
                     if (newGrandparent != null) {
                         newGrandparent.color = Color.RED
                         rotateRight(newGrandparent)
                     }
                 }
             } else {
-                val uncle = uncle(current)
+                val uncle = findUncle(current)
                 if (uncle?.color == Color.RED) {
                     parent.color = Color.BLACK
                     uncle.color = Color.BLACK
@@ -146,7 +146,7 @@ class RBTree<K : Comparable<K>, V>(
                     }
 
                     current.parent?.color = Color.BLACK
-                    val newGrandparent = grandparent(current)
+                    val newGrandparent = findGrandparent(current)
                     if (newGrandparent != null) {
                         newGrandparent.color = Color.RED
                         rotateLeft(newGrandparent)
@@ -162,25 +162,25 @@ class RBTree<K : Comparable<K>, V>(
         var current = node
         var currentParent = parent
 
-        while (current != root && colorOf(current) == Color.BLACK) {
+        while (current != root && resolveColor(current) == Color.BLACK) {
             val parentNode = currentParent ?: break
 
             if (current == parentNode.left) {
                 var sibling = parentNode.right
 
-                if (colorOf(sibling) == Color.RED) {
+                if (resolveColor(sibling) == Color.RED) {
                     sibling!!.color = Color.BLACK
                     parentNode.color = Color.RED
                     rotateLeft(parentNode)
                     sibling = parentNode.right
                 }
 
-                if (colorOf(sibling?.left) == Color.BLACK && colorOf(sibling?.right) == Color.BLACK) {
+                if (resolveColor(sibling?.left) == Color.BLACK && resolveColor(sibling?.right) == Color.BLACK) {
                     sibling?.color = Color.RED
                     current = parentNode
                     currentParent = parentNode.parent
                 } else {
-                    if (colorOf(sibling?.right) == Color.BLACK) {
+                    if (resolveColor(sibling?.right) == Color.BLACK) {
                         sibling?.left?.color = Color.BLACK
                         sibling?.color = Color.RED
                         if (sibling != null) {
@@ -199,19 +199,19 @@ class RBTree<K : Comparable<K>, V>(
             } else {
                 var sibling = parentNode.left
 
-                if (colorOf(sibling) == Color.RED) {
+                if (resolveColor(sibling) == Color.RED) {
                     sibling!!.color = Color.BLACK
                     parentNode.color = Color.RED
                     rotateRight(parentNode)
                     sibling = parentNode.left
                 }
 
-                if (colorOf(sibling?.left) == Color.BLACK && colorOf(sibling?.right) == Color.BLACK) {
+                if (resolveColor(sibling?.left) == Color.BLACK && resolveColor(sibling?.right) == Color.BLACK) {
                     sibling?.color = Color.RED
                     current = parentNode
                     currentParent = parentNode.parent
                 } else {
-                    if (colorOf(sibling?.left) == Color.BLACK) {
+                    if (resolveColor(sibling?.left) == Color.BLACK) {
                         sibling?.right?.color = Color.BLACK
                         sibling?.color = Color.RED
                         if (sibling != null) {
@@ -247,7 +247,7 @@ class RBTree<K : Comparable<K>, V>(
         return null
     }
 
-    private fun minimum(node: RBNode<K, V>): RBNode<K, V> {
+    private fun findMinimum(node: RBNode<K, V>): RBNode<K, V> {
         var current = node
         while (current.left != null) {
             current = current.left!!
@@ -288,7 +288,7 @@ class RBTree<K : Comparable<K>, V>(
             return DeleteResult(replacement, replacementParent)
         }
 
-        val successor = minimum(node.right!!)
+        val successor = findMinimum(node.right!!)
         val replacement = successor.right
         val replacementParent: RBNode<K, V>?
 
@@ -313,5 +313,5 @@ class RBTree<K : Comparable<K>, V>(
         return DeleteResult(replacement, replacementParent)
     }
 
-    private fun colorOf(current: RBNode<K, V>?): Color = current?.color ?: Color.BLACK
+    private fun resolveColor(current: RBNode<K, V>?): Color = current?.color ?: Color.BLACK
 }
