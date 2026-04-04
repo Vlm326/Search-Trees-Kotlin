@@ -6,6 +6,46 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     ::AVLNode
 )
     where K : Comparable<K> {
+    private data class DeleteResult<AVLNode>(
+        val target: AVLNode,
+        val detached: AVLNode,
+        val replacement: AVLNode?,
+        val replacementParent: AVLNode?,
+    )
+
+    private fun findNode(searchKey: K): AVLNode<K, V>? {
+        var current = root
+        while (current != null) {
+            current =
+                when {
+                    searchKey == current.key -> return current
+                    searchKey < current.key -> current.left
+                    else -> current.right
+                }
+        }
+        return null
+    }
+
+    private fun transplant(target: AVLNode<K, V>, replacement: AVLNode<K, V>?) {
+        when (val parent = target.parent) {
+            null -> root = replacement
+            else -> if (parent.left == target) {
+                parent.left = replacement
+            } else {
+                parent.right = replacement
+            }
+        }
+        replacement?.parent = target.parent
+    }
+
+    private fun minimum(node: AVLNode<K, V>): AVLNode<K, V> {
+        var current = node
+        while (current.left != null) {
+            current = current.left!!
+        }
+        return current
+    }
+
     override fun insert(key: K, value: V) {
         super.insert(key, value)
         val node = findNode(key) ?: return
@@ -15,6 +55,53 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
             current = current.parent
         }
 
+    }
+
+    private fun deleteNode(node: AVLNode<K, V>): DeleteResult<AVLNode<K, V>> {
+        val target = node
+
+        if (node.left == null) {
+            val replacement = node.right
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(target, node, replacement, replacementParent)
+        }
+
+        if (node.right == null) {
+            val replacement = node.left
+            val replacementParent = node.parent
+            transplant(node, replacement)
+            node.parent = null
+            node.left = null
+            node.right = null
+            return DeleteResult(target, node, replacement, replacementParent)
+        }
+
+        val successor = minimum(node.right!!)
+        val replacement = successor.right
+        val replacementParent: AVLNode<K, V>?
+
+        if (successor.parent == node) {
+            replacementParent = successor
+        } else {
+            replacementParent = successor.parent
+            transplant(successor, successor.right)
+            successor.right = node.right
+            successor.right?.parent = successor
+        }
+
+        transplant(node, successor)
+        successor.left = node.left
+        successor.left?.parent = successor
+
+        node.parent = null
+        node.left = null
+        node.right = null
+
+        return DeleteResult(target, successor, replacement, replacementParent)
     }
 
     override fun delete(key: K) {
