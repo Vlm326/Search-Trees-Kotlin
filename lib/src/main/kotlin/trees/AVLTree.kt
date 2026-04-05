@@ -123,6 +123,8 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     protected fun rebalance(node: AVLNode<K, V>) {
         node.height = 1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0)
         val balance = (node.left?.height ?: 0) - (node.right?.height ?: 0)
+        val parent = node.parent
+
         if (balance == -2) {
             var newNode: AVLNode<K, V>
             if ((node.right?.left?.height ?: 0) <= (node.right?.right?.height ?: 0)) {
@@ -133,7 +135,13 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
                 node.right = rotations(rightNode, false)
                 newNode = rotations(node, true)
             }
-            transplant(node, newNode)
+
+            if (parent == null) {
+                root = newNode
+            } else {
+                if (parent.left == node) parent.left = newNode
+                else parent.right = newNode
+            }
 
         } else if ((balance == 2)) {
             var newNode: AVLNode<K, V>
@@ -145,7 +153,13 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
                 node.left = rotations(leftNode, true)
                 newNode = rotations(node, false)
             }
-            transplant(node, newNode)
+            
+            if (parent == null) {
+                root = newNode
+            } else {
+                if (parent.left == node) parent.left = newNode
+                else parent.right = newNode
+            }
         }
 
     }
