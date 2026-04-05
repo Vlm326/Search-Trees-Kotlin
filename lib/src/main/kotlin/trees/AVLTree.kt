@@ -1,10 +1,10 @@
 package trees
 
-
-class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
-    null,
-    ::AVLNode
-)
+class AVLTree<K, V> :
+    BinarySearchTree<K, V, AVLNode<K, V>>(
+        null,
+        ::AVLNode,
+    )
     where K : Comparable<K> {
     private data class DeleteResult<AVLNode>(
         val target: AVLNode,
@@ -26,13 +26,21 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
         return null
     }
 
-    private fun transplant(target: AVLNode<K, V>, replacement: AVLNode<K, V>?) {
+    private fun transplant(
+        target: AVLNode<K, V>,
+        replacement: AVLNode<K, V>?,
+    ) {
         when (val parent = target.parent) {
-            null -> root = replacement
-            else -> if (parent.left == target) {
-                parent.left = replacement
-            } else {
-                parent.right = replacement
+            null -> {
+                root = replacement
+            }
+
+            else -> {
+                if (parent.left == target) {
+                    parent.left = replacement
+                } else {
+                    parent.right = replacement
+                }
             }
         }
         replacement?.parent = target.parent
@@ -46,7 +54,10 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
         return current
     }
 
-    override fun insert(key: K, value: V) {
+    override fun insert(
+        key: K,
+        value: V,
+    ) {
         super.insert(key, value)
         val node = findNode(key) ?: return
         var current: AVLNode<K, V>? = node
@@ -54,7 +65,6 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
             rebalance(current)
             current = current.parent
         }
-
     }
 
     private fun deleteNode(node: AVLNode<K, V>): DeleteResult<AVLNode<K, V>> {
@@ -105,11 +115,12 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
     }
 
     override fun delete(key: K) {
-        val node = findNode(key) ?: if (root == null) {
-            throw NoSuchElementException("Tree is empty")
-        } else {
-            throw NoSuchElementException("Key $key is not found")
-        }
+        val node =
+            findNode(key) ?: if (root == null) {
+                throw NoSuchElementException("Tree is empty")
+            } else {
+                throw NoSuchElementException("Key $key is not found")
+            }
 
         val result = deleteNode(node)
         var current: AVLNode<K, V>? = result.replacementParent
@@ -117,40 +128,58 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
             rebalance(current)
             current = current.parent
         }
-
     }
 
     protected fun rebalance(node: AVLNode<K, V>) {
         node.height = 1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0)
         val balance = (node.left?.height ?: 0) - (node.right?.height ?: 0)
+        val parent = node.parent
+
         if (balance == -2) {
             var newNode: AVLNode<K, V>
             if ((node.right?.left?.height ?: 0) <= (node.right?.right?.height ?: 0)) {
                 newNode = rotations(node, true)
-            }
-            else {
+            } else {
                 val rightNode = node.right ?: return
                 node.right = rotations(rightNode, false)
                 newNode = rotations(node, true)
             }
-            transplant(node, newNode)
 
+            if (parent == null) {
+                root = newNode
+            } else {
+                if (parent.left == node) {
+                    parent.left = newNode
+                } else {
+                    parent.right = newNode
+                }
+            }
         } else if ((balance == 2)) {
             var newNode: AVLNode<K, V>
             if ((node.left?.right?.height ?: 0) <= (node.left?.left?.height ?: 0)) {
                 newNode = rotations(node, false)
-            }
-            else {
+            } else {
                 val leftNode = node.left ?: return
                 node.left = rotations(leftNode, true)
                 newNode = rotations(node, false)
             }
-            transplant(node, newNode)
-        }
 
+            if (parent == null) {
+                root = newNode
+            } else {
+                if (parent.left == node) {
+                    parent.left = newNode
+                } else {
+                    parent.right = newNode
+                }
+            }
+        }
     }
 
-    protected fun rotations(node: AVLNode<K, V>, isLeft: Boolean): AVLNode<K, V> {
+    protected fun rotations(
+        node: AVLNode<K, V>,
+        isLeft: Boolean,
+    ): AVLNode<K, V> {
         if (isLeft) {
             val secondNode = node.right ?: return node
             node.right = secondNode.left
@@ -159,7 +188,6 @@ class AVLTree<K, V> : BinarySearchTree<K, V, AVLNode<K, V>>(
             node.right?.parent = node
             secondNode.parent = node.parent
             node.parent = secondNode
-
 
             node.height = 1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0)
             secondNode.height = 1 + maxOf(secondNode.left?.height ?: 0, secondNode.right?.height ?: 0)
