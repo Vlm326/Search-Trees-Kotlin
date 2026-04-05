@@ -70,6 +70,51 @@ class RBTreeTest {
     }
 
     @Test
+    fun `delete single node leaves tree empty`() {
+        val tree = createTree(10)
+
+        tree.delete(10)
+
+        assertNull(tree.root)
+        assertRedBlackProperties(tree, emptySet())
+    }
+
+    @Test
+    fun `delete root from two node tree with left child maintains properties`() {
+        val tree = createTree(10, 5)
+
+        tree.delete(10)
+
+        assertEquals("v5", tree[5])
+        assertEquals(Color.BLACK, tree.root?.color)
+        assertRedBlackProperties(tree, setOf(5))
+    }
+
+    @Test
+    fun `delete root from two node tree with right child maintains properties`() {
+        val tree = createTree(10, 15)
+
+        tree.delete(10)
+
+        assertEquals("v15", tree[15])
+        assertEquals(Color.BLACK, tree.root?.color)
+        assertRedBlackProperties(tree, setOf(15))
+    }
+
+    @Test
+    fun `delete remaining node after shrinking small tree leaves tree empty`() {
+        val tree = createTree(10, 5)
+
+        tree.delete(10)
+        assertRedBlackProperties(tree, setOf(5))
+
+        tree.delete(5)
+
+        assertNull(tree.root)
+        assertRedBlackProperties(tree, emptySet())
+    }
+
+    @Test
     fun `repeated deletes maintain properties for both directions`() {
         val tree = createTree(7, 3, 18, 10, 22, 8, 11, 26, 2, 6, 13)
         val deletions = listOf(18, 11, 3, 10, 22, 26, 13, 8, 7, 6, 2)
