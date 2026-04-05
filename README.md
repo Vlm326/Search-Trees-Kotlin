@@ -1,4 +1,4 @@
-# 7-trees
+# Binary search trees
 
 Kotlin library with educational implementations of search trees.
 
