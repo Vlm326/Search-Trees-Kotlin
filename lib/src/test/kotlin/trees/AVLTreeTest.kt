@@ -126,7 +126,12 @@ class AVLTreeTest {
     @Test
     fun `bfs iterator returns correct order`() {
         val tree = createTree(5, 3, 7, 2, 4)
-        val bfsOrder = tree.bfsIterator().asSequence().map { it.first }.toList()
+        val bfsOrder =
+            tree
+                .bfsIterator()
+                .asSequence()
+                .map { it.first }
+                .toList()
 
         assertEquals(setOf(5, 3, 7, 2, 4), bfsOrder.toSet(), "bfsIterator contain not all keys")
     }
@@ -153,15 +158,20 @@ class AVLTreeTest {
         expectedKeys: Set<Int>?,
     ) {
         assertNotNull(tree.root)
-        val iteratedKeys = tree.iterator().asSequence().map() { it.first }.toList()
+        val iteratedKeys =
+            tree
+                .iterator()
+                .asSequence()
+                .map { it.first }
+                .toList()
         assertEquals(iteratedKeys.sorted(), iteratedKeys, "In-order traversal must stay sorted")
         expectedKeys?.let { assertEquals(it, iteratedKeys.toSet()) }
 
         assertEquals(null, tree.root?.parent, "The parent of the root must be null")
 
         var counterKeys = 0
-        fun validateNode(
-            node: AVLNode<Int, String>?) {
+
+        fun validateNode(node: AVLNode<Int, String>?) {
             if (node == null) {
                 return
             }
@@ -170,16 +180,19 @@ class AVLTreeTest {
             node.left?.let { assertEquals(node, it.parent, "Left child parent link must be preserved") }
             node.right?.let { assertEquals(node, it.parent, "Right child parent link must be preserved") }
 
-            assertEquals(1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0), node.height, "The height of a node should depend on the heights of the left and right nodes")
+            assertEquals(
+                1 + maxOf(node.left?.height ?: 0, node.right?.height ?: 0),
+                node.height,
+                "The height of a node should depend on the heights of the left and right nodes",
+            )
 
             val balance = (node.left?.height ?: 0) - (node.right?.height ?: 0)
             if (balance > 1 || balance < -1) {
                 assertEquals(0, balance, "The tree is not balanced")
             }
 
-            node.left?.let {assertTrue(node.key > it.key, "Node's key must be greater than left child's key")}
-            node.right?.let {assertTrue(node.key < it.key, "Node's key must be less than right child's key")}
-
+            node.left?.let { assertTrue(node.key > it.key, "Node's key must be greater than left child's key") }
+            node.right?.let { assertTrue(node.key < it.key, "Node's key must be less than right child's key") }
 
             if (node.left == null && node.right == null) {
                 assertEquals(1, node.height, "The height of the leaf must be 1")
