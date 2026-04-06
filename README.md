@@ -1,11 +1,6 @@
 # Search Trees Library
 
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
-[![Gradle](https://img.shields.io/badge/Gradle-9.x-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
-[![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white)](https://junit.org/junit5/)
-[![SourceCraft CI](https://img.shields.io/badge/SourceCraft-CI-blue)](./.sourcecraft/ci.yaml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Trees](https://img.shields.io/badge/Trees-BST%20%7C%20RB%20%7C%20AVL-E67E22)](#)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/) [![Gradle](https://img.shields.io/badge/Gradle-9.x-02303A?logo=gradle&logoColor=white)](https://gradle.org/) [![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white)](https://junit.org/junit5/) [![SourceCraft CI](https://img.shields.io/badge/SourceCraft-CI-blue)](./.sourcecraft/ci.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE) [![Trees](https://img.shields.io/badge/Trees-BST%20%7C%20RB%20%7C%20AVL-E67E22)](#)
 
 Учебная библиотека на Kotlin с реализациями бинарного дерева поиска, красно-черного дерева и AVL-дерева.
 Проект оформлен как Gradle multi-project, рассчитан на демонстрацию
