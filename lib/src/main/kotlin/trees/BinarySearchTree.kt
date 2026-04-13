@@ -56,9 +56,9 @@ open class BinarySearchTree<K, V, TNode>(
 
                 if (current.left == null && current.right == null) {
                     if (isNotRoot && descendantIsRight) {
-                        current.parent!!.right = null
+                        current.parent?.right = null
                     } else if (isNotRoot) {
-                        current.parent!!.left = null
+                        current.parent?.left = null
                     } else {
                         root = null
                     }
@@ -70,10 +70,10 @@ open class BinarySearchTree<K, V, TNode>(
                     return
                 } else if (current.left != null && current.right == null) {
                     if (isNotRoot && descendantIsRight) {
-                        current.parent!!.right = current.left
+                        current.parent?.right = current.left
                         current.left = null
                     } else if (isNotRoot) {
-                        current.parent!!.left = current.left
+                        current.parent?.left = current.left
                         current.left = null
                     } else {
                         root = current.left
@@ -88,10 +88,10 @@ open class BinarySearchTree<K, V, TNode>(
                     return
                 } else if (current.right != null && current.left == null) {
                     if (isNotRoot && descendantIsRight) {
-                        current.parent!!.right = current.right
+                        current.parent?.right = current.right
                         current.right = null
                     } else if (isNotRoot) {
-                        current.parent!!.left = current.right
+                        current.parent?.left = current.right
                         current.right = null
                     } else {
                         root = current.right
@@ -107,9 +107,9 @@ open class BinarySearchTree<K, V, TNode>(
                 } else {
                     var substitution = current.right
                     if (substitution!!.left == null) {
-                        substitution.parent!!.right = substitution.right
+                        substitution.parent?.right = substitution.right
                         if (substitution.right != null) {
-                            substitution.right!!.parent = substitution.parent
+                            substitution.right?.parent = substitution.parent
                         }
                         substitution.parent = null
                         substitution.right = null
@@ -120,9 +120,9 @@ open class BinarySearchTree<K, V, TNode>(
 
                     while (true) {
                         if (substitution!!.left == null) {
-                            substitution.parent!!.left = substitution.right
+                            substitution.parent?.left = substitution.right
                             if (substitution.right != null) {
-                                substitution.right!!.parent = substitution.parent
+                                substitution.right?.parent = substitution.parent
                             }
                             substitution.parent = null
                             substitution.left = null
